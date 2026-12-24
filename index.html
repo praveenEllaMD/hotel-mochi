@@ -41,6 +41,27 @@ input{font:inherit;color:#452a2b;background:#fff;border:1px solid #ba998f;paddin
 @keyframes ripple{to{transform:skewY(2deg)}}
 @keyframes twinkle{to{opacity:.3;transform:scale(.6)}}
 @keyframes showup{from{opacity:0;transform:translateY(8px)}}
+#opening.away #flight{animation:none;transform-origin:260px 224px}
+#opening.away .staff{animation:none}
+#opening.away #baby,#opening.away #paws,#opening.away #ding{animation-delay:0s}
+#opening.away #wave{animation-delay:.12s}
+#opening.away .crew{width:min(92vw,62svh,575px)}
+#loveDust{display:none;filter:drop-shadow(0 0 5px #ffb844)}
+.away #loveDust{display:block}
+@media(prefers-reduced-motion:no-preference){
+ #opening.away #flight{animation:liftoff 3.15s both}
+ .away #loveDust use{animation:kindle .62s var(--when) both;transform-box:fill-box;transform-origin:center}
+}
+@keyframes liftoff{
+ 0%{transform:translateY(8%) rotate(4deg)}
+ 17%{transform:translateY(-3%) rotate(-3deg)}
+ 28%{transform:translate(-4%,6%) rotate(6deg) scale(1.03)}
+ 54%{transform:translate(18%,-17%) rotate(-18deg) scale(.76)}
+ 72%{transform:translate(36%,-36%) rotate(-6deg) scale(.35)}
+ 87%{transform:translate(30%,-43%) rotate(9deg) scale(.2);opacity:1}
+ 100%{transform:translate(39%,-50%) scale(.01);opacity:0}
+}
+@keyframes kindle{0%{opacity:0;transform:scale(0) rotate(-60deg)}62%{opacity:1;transform:scale(1.6)}100%{opacity:1;transform:scale(1)}}
 </style>
 <section id="opening" hidden role="dialog" aria-modal="true" aria-label="Welcome to Hotel Mochi">
 <svg class="bay" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
@@ -105,9 +126,9 @@ function selectPlace(x){if(place!==x)outing='';place=x}
 function options(list,chosen,action){return list.map(([title,sub],i)=>opt(title,sub,title===chosen,action(i))).join('')}
 const trips=()=>[...(place==='City mouse'?city:nature),...anywhere]
 function play(){return fmt(day==='Arrival day'?stay:next(stay))+' at '+(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))>=12?' PM':' AM')}
-function summary(){return ['Hotel Mochi · Room 908',dates(),place,'Activity · '+outing,'Bubby · '+play(),'6 PM dinner · '+party,massage?'Massage':'',bed?'Breakfast in bed':'','Bubby will deliver your excursion kit before your stay.',note.trim()].filter(Boolean).join('\n')}
+function summary(){return ['Hotel Mochi · Room 908',dates(),place,'Activity · '+outing,'Baby Mochi · '+play(),'6 PM dinner · '+party,massage?'Massage':'',bed?'Breakfast in bed':'','Baby Mochi will deliver your excursion kit before your stay.',note.trim()].filter(Boolean).join('\n')}
 function go(n){step+=n;render();window.scrollTo(0,0);document.querySelector('h2').focus({preventScroll:true})}
-const titles=['Pick your weekend','Choose your view','Pick an adventure','A date with Bubby','Dinner at six','A little extra','Your stay, Mochi']
+const titles=['Pick your weekend','Choose your view','Pick an adventure','A date with Baby Mochi','Dinner at six','A little extra','Your stay, Mochi']
 function packScene(choice){
 const goodies={
 'Coastal stroll':'<path fill="#f8a487" d="M-6 14Q-40-8-19-15Q-12-27-4-20Q6-30 12-19Q28-19 22-6L7 14Z"/><path d="M0 12l-13-26M2 11l6-26" stroke="#b94a54"/>',
@@ -123,13 +144,13 @@ return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 246\" role=\
 
 function render(){
 let html='<nav>'+['Weekend','Setting','Activities','Playtime','Dinner','Extras','Review'][step]+' · '+(step+1)+' / 7 '+titles.map((_,i)=>'<span class="'+(i<=step?'on':'')+'"></span>').join('')+'</nav><h2 tabindex="-1">'+titles[step]+'</h2>'
-if(!step)html+='<p>Merry Christmas, Carrie. Pick a Friday or Saturday night. I’ll take care of the details, right down to Bubby’s bedtime.</p>'+calendar()
+if(!step)html+='<p>Merry Christmas, Carrie. Pick a Friday or Saturday night. I’ll take care of the details, right down to Baby Mochi’s bedtime.</p>'+calendar()
 if(step===1)html+='<p>What would you like to wake up to?</p>'+opt('Natural scenery','Quiet trails, trees or ocean air.',place==='Natural scenery',"selectPlace('Natural scenery')")+opt('City mouse','Skyline views and a stroll to a café.',place==='City mouse',"selectPlace('City mouse')")
 if(step===2)html+=packScene(outing)+'<p class=kit>Pick an excursion and we’ll pack your matching amenity kit before your stay. Tuber packs it. Baby Mochi unpacks it. Tuber packs it again.</p>'+options(trips().map((x,i)=>[x,i===3?'A clear calendar and a kit for staying cozy.':(place==='City mouse'?['Browse the shelves with coffee in hand.','A few galleries at your own pace.','An afternoon of little shops and side streets.']:['A little salt air and a slow walk.','A shady trail and a quiet hour.','A blanket, a good lunch and a beautiful spot.'])[i]]),outing,i=>'outing=trips()['+i+']')
-if(step===3)html+='<p>When should we come by? I’ll bring Bubby, the snacks and everything else.</p>'+options([['Arrival day',fmt(stay)],['Next morning',fmt(next(stay))]],day,i=>i?"day='Next morning';time='10:30'":"day='Arrival day';time='16:00'")+(day?'<h4><label>Ideal start time <input aria-label="Ideal start time" type=time value="'+time+'" min="'+(day==='Arrival day'?'08:00':'07:00')+'" max="'+(day==='Arrival day'?'17:30':'12:00')+'" oninput="time=this.value;document.querySelector(&quot;.cta&quot;).disabled=!time||!this.validity.valid"></label></h4><p>Choose '+(day==='Arrival day'?'8 AM to 5:30 PM':'7 AM to noon')+', local time.</p>':'')
-if(step===4)html+='<p>Who’s on the guest list?</p>'+opt('Solo','A quiet dinner all to yourself.',party==='Solo',"party='Solo'")+opt('Family','Bubby and I will join you. I’ve got cleanup and bedtime.',party==='Family',"party='Family'")
-if(step===5)html+='<p>Choose either, both, or keep the day wide open.</p><p style="margin:16px 0;padding:15px;background:#fae1d9;border-radius:10px;color:#842039"><em style="font:italic 22px P">Special delivery from Room 908</em><br>Once you pick your favorites, our tiniest concierge, Bubby, will help pack a surprise amenity kit just for you. It’ll arrive before your stay.</p>'+opt('Massage','I’ll handle the appointment.',massage,'massage=!massage')+opt('Breakfast in bed','No alarm. Just breakfast when you’re ready.',bed,'bed=!bed')+'<h4><label for=notes>Any wishes for the front desk? (optional)</label></h4><textarea id=notes rows=3 maxlength=400 placeholder="A favorite pastry, a different excursion…" oninput="note=this.value"></textarea>'
-if(step===6)html+='<pre></pre><p>Save your wishes for Praveen at Hotel Mochi and send him a copy via FormSubmit. He’ll take care of the reservations.</p>'
+if(step===3)html+='<p>When should we come by? I’ll bring Baby Mochi, the snacks and everything else.</p>'+options([['Arrival day',fmt(stay)],['Next morning',fmt(next(stay))]],day,i=>i?"day='Next morning';time='10:30'":"day='Arrival day';time='16:00'")+(day?'<h4><label>Ideal start time <input aria-label="Ideal start time" type=time value="'+time+'" min="'+(day==='Arrival day'?'08:00':'07:00')+'" max="'+(day==='Arrival day'?'17:30':'12:00')+'" oninput="time=this.value;document.querySelector(&quot;.cta&quot;).disabled=!time||!this.validity.valid"></label></h4><p>Choose '+(day==='Arrival day'?'8 AM to 5:30 PM':'7 AM to noon')+', local time.</p>':'')
+if(step===4)html+='<p>Who’s on the guest list?</p>'+opt('Solo','A quiet dinner all to yourself.',party==='Solo',"party='Solo'")+opt('Family','Baby Mochi and I will join you. I’ve got cleanup and bedtime.',party==='Family',"party='Family'")
+if(step===5)html+='<p>Choose either, both, or keep the day wide open.</p><p style="margin:16px 0;padding:15px;background:#fae1d9;border-radius:10px;color:#842039"><em style="font:italic 22px P">Special delivery from Room 908</em><br>Once you pick your favorites, our tiniest concierge, Baby Mochi, will help pack a surprise amenity kit just for you. It’ll arrive before your stay.</p>'+opt('Massage','I’ll handle the appointment.',massage,'massage=!massage')+opt('Breakfast in bed','No alarm. Just breakfast when you’re ready.',bed,'bed=!bed')+'<h4><label for=notes>Any wishes for the front desk? (optional)</label></h4><textarea id=notes rows=3 maxlength=400 placeholder="A favorite pastry, a different excursion…" oninput="note=this.value"></textarea>'
+if(step===6)html+='<pre></pre><p>One tap and your wishes are off to Tuber. Baby Mochi has been cleared for takeoff.</p>'
 let ready=[stay,place,outing,day&&time&&(day==='Arrival day'?time>='08:00'&&time<='17:30':time>='07:00'&&time<='12:00'),party,true,true][step]
 app.innerHTML=html+'<div class=foot>'+(step?'<button class=back onclick="go(-1)">Back</button>':'')+'<button class=cta '+(ready?'':'disabled')+' onclick="'+(step===6?'sendPlan()':'go(1)')+'">'+(step===6?'Send to the front desk':step===5?'Review my stay':!step&&stay?'Continue · '+fmt(stay)+' – '+fmt(next(stay),{month:'short',day:'numeric'}):'Continue')+'</button></div>'+(step===6?'<button class=back onclick="copyPlan()">Copy details</button><button class=back onclick="sharePlan()">Share directly</button><p role=status id=message></p>':'')
 if(step===5)document.querySelector('textarea').value=note
@@ -144,24 +165,63 @@ async function sendPlan(){
  const res=await fetch('https://hotel-mochi-room-908.ornateknoll8192.chatgpt.site/stay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:crypto.randomUUID(),date,place,massage,bed,note,outing,party,day,time}),signal:AbortSignal.timeout(18000)})
  const result=await res.json()
  if(!res.ok||result.ok!==true)throw Error()
- app.innerHTML='<h2>Itinerary saved</h2><p>Room 908 · Request '+result.id.slice(0,8)+'</p><pre></pre><p>'+(result.status==='accepted'?'The email service accepted your request. Praveen will confirm your plans.':'Your choices are saved, but email is unconfirmed. Please share them directly with Praveen.')+'</p><div class=foot><button class=cta onclick="sharePlan()">Share directly</button><button class=back onclick="copyPlan()">Copy details</button></div><p role=status id=message></p>'
+ app.innerHTML='<h2 tabindex="-1">Itinerary saved</h2><p>Room 908 · Request '+result.id.slice(0,8)+'</p><pre></pre><p>Tuber will confirm your reservations. Baby Mochi will supervise the snacks.</p><button class=cta onclick="flyAway()">Replay takeoff ✦</button><div class=foot><button class=back onclick="sharePlan()">Share directly</button><button class=back onclick="copyPlan()">Copy details</button></div><p role=status id=message></p>'
  app.querySelector('pre').textContent=summary();window.scrollTo(0,0)
+ flyAway()
  }catch{buttons.forEach(b=>b.disabled=false);msg.textContent='We couldn’t confirm delivery. Tap Copy details and text them to Praveen so he has your wishes.'}
 }
 render()
 </script><script>const curtain=document.getElementById('opening'),replayBtn=document.getElementById('replay'),mast=document.querySelector('header')
-let finish
+let finish,landing
+const fields=['.tag','.greeting','.staff','#enter','#skip'].map(sel=>curtain.querySelector(sel))
+const welcome=fields.map(n=>n.textContent)
+const dust=document.createElementNS('http://www.w3.org/2000/svg','g')
+dust.id='loveDust'
+document.querySelector('#flight').before(dust)
+function flyAway(){
+ clearTimeout(landing)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let stars=''
+ if(!reduced)for(let i=0;i<106;i++){
+  const trail=i<40,t=trail?i/39:2*Math.PI*(i-40)/66
+  const x=trail?95+345*t:260+9*16*Math.sin(t)**3
+  const y=trail?300-253*t*t:176-9*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
+  const delay=trail?.9+t*1.72:2.2+(i-40)*.018
+  stars+='<g transform="translate('+x+' '+y+') scale('+(i%4===0?1.03:.55)+')"><use href="#glint" style="--when:'+delay+'s"/></g>'
+ }
+ dust.innerHTML=stars
+ curtain.classList.add('away')
+ curtain.setAttribute('aria-label','Itinerary saved')
+ const lines=['ROOM 908 · ITINERARY SAVED','Off we go, Mochi!','One tiny ding. Two very important bellhops.','See my itinerary','Skip']
+ fields.forEach((n,i)=>n.textContent=lines[i])
+ showWelcome()
+ if(!reduced)landing=setTimeout(()=>fields[2].textContent='With love from Tuber & Baby Mochi',3050)
+}
 function showWelcome(){
  clearTimeout(finish)
  curtain.hidden=false;curtain.style.opacity=1;app.inert=mast.inert=true
  document.getElementById('enter').focus({preventScroll:true})
 }
 function closeWelcome(){
+ clearTimeout(landing)
+ const away=curtain.classList.contains('away')
  curtain.style.opacity=0
- finish=setTimeout(()=>{curtain.hidden=true;app.inert=mast.inert=false;app.querySelector('h2').focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:450)
+ finish=setTimeout(()=>{curtain.hidden=true
+ if(away){
+ curtain.classList.remove('away');dust.replaceChildren()
+ curtain.setAttribute('aria-label','Welcome to Hotel Mochi')
+ fields.forEach((n,i)=>n.textContent=welcome[i])
+ app.scrollIntoView()
+ }
+ app.inert=mast.inert=false;app.querySelector('h2').focus({preventScroll:true})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:450)
 }
 document.getElementById('enter').onclick=document.getElementById('skip').onclick=closeWelcome
 replayBtn.onclick=showWelcome
 curtain.onkeydown=e=>{if(e.key==='Escape')closeWelcome()}
-showWelcome()
+if(location.hash==='#takeoff'){
+ flyAway()
+ fields[0].textContent='ROOM 908 · FLIGHT PREVIEW'
+ curtain.setAttribute('aria-label','Flight preview')
+ fields[3].textContent='Plan my stay'
+}else showWelcome()
 </script></html>
