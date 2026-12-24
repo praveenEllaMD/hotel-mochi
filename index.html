@@ -128,7 +128,7 @@ const trips=()=>[...(place==='City mouse'?city:nature),...anywhere]
 function play(){return fmt(day==='Arrival day'?stay:next(stay))+' at '+(Number(time.slice(0,2))%12||12)+time.slice(2)+(Number(time.slice(0,2))>=12?' PM':' AM')}
 function summary(){return ['Hotel Mochi · Room 908',dates(),place,'Activity · '+outing,'Baby Mochi · '+play(),'6 PM dinner · '+party,massage?'Massage':'',bed?'Breakfast in bed':'','Baby Mochi will deliver your excursion kit before your stay.',note.trim()].filter(Boolean).join('\n')}
 function go(n){step+=n;render();window.scrollTo(0,0);document.querySelector('h2').focus({preventScroll:true})}
-const titles=['Pick your weekend','Choose your view','Pick an adventure','A date with Baby Mochi','Dinner at six','A little extra','Your stay, Mochi']
+const titles=['When do we fly?','Choose your view','Pick an adventure','A date with Baby Mochi','Dinner at six','A little extra','Your stay, Mochi']
 function packScene(choice){
 const goodies={
 'Coastal stroll':'<path fill="#f8a487" d="M-6 14Q-40-8-19-15Q-12-27-4-20Q6-30 12-19Q28-19 22-6L7 14Z"/><path d="M0 12l-13-26M2 11l6-26" stroke="#b94a54"/>',
@@ -144,7 +144,7 @@ return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 246\" role=\
 
 function render(){
 let html='<nav>'+['Weekend','Setting','Activities','Playtime','Dinner','Extras','Review'][step]+' · '+(step+1)+' / 7 '+titles.map((_,i)=>'<span class="'+(i<=step?'on':'')+'"></span>').join('')+'</nav><h2 tabindex="-1">'+titles[step]+'</h2>'
-if(!step)html+='<p>Merry Christmas, Carrie. Pick a Friday or Saturday night. I’ll take care of the details, right down to Baby Mochi’s bedtime.</p>'+calendar()
+if(!step)html+='<p>Merry Christmas, Mochi! Pick a Friday or Saturday night and I’ll send the magic carpet. Baby Mochi has kindly agreed to let you sleep in. She’ll be waking me up instead.</p>'+calendar()
 if(step===1)html+='<p>What would you like to wake up to?</p>'+opt('Natural scenery','Quiet trails, trees or ocean air.',place==='Natural scenery',"selectPlace('Natural scenery')")+opt('City mouse','Skyline views and a stroll to a café.',place==='City mouse',"selectPlace('City mouse')")
 if(step===2)html+=packScene(outing)+'<p class=kit>Pick an excursion and we’ll pack your matching amenity kit before your stay. Tuber packs it. Baby Mochi unpacks it. Tuber packs it again.</p>'+options(trips().map((x,i)=>[x,i===3?'A clear calendar and a kit for staying cozy.':(place==='City mouse'?['Browse the shelves with coffee in hand.','A few galleries at your own pace.','An afternoon of little shops and side streets.']:['A little salt air and a slow walk.','A shady trail and a quiet hour.','A blanket, a good lunch and a beautiful spot.'])[i]]),outing,i=>'outing=trips()['+i+']')
 if(step===3)html+='<p>When should we come by? I’ll bring Baby Mochi, the snacks and everything else.</p>'+options([['Arrival day',fmt(stay)],['Next morning',fmt(next(stay))]],day,i=>i?"day='Next morning';time='10:30'":"day='Arrival day';time='16:00'")+(day?'<h4><label>Ideal start time <input aria-label="Ideal start time" type=time value="'+time+'" min="'+(day==='Arrival day'?'08:00':'07:00')+'" max="'+(day==='Arrival day'?'17:30':'12:00')+'" oninput="time=this.value;document.querySelector(&quot;.cta&quot;).disabled=!time||!this.validity.valid"></label></h4><p>Choose '+(day==='Arrival day'?'8 AM to 5:30 PM':'7 AM to noon')+', local time.</p>':'')
